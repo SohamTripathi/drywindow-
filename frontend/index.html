@@ -11,7 +11,8 @@
 <p class="sub">When should I hang my clothes today?</p>
 
 <form id="f">
-  <input type="text" id="city" placeholder="Enter your city, e.g. Lucknow" required>
+  <input type="text" id="city" list="cities" placeholder="Start typing your city" required autocomplete="off">
+  <datalist id="cities"></datalist>
   <button type="submit">Check</button>
 </form>
 <label><input type="checkbox" id="thick"> Thick items (hoodie, jeans, blanket)</label>

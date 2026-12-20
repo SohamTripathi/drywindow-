@@ -19,22 +19,46 @@ def respond(status, body):
     }
 
 
-def lambda_handler(event, context):
-    params = event.get("queryStringParameters") or {}
+def pick_place(params):
+    """Use exact coordinates if the page sends them, else search by name."""
+    lat, lon = params.get("lat"), params.get("lon")
+    if lat and lon:
+        try:
+            lat, lon = float(lat), float(lon)
+        except ValueError:
+            return None, respond(400, {"error": "Invalid coordinates"})
+        if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+            return None, respond(400, {"error": "Invalid coordinates"})
+        return {
+            "name": (params.get("name") or "Selected place")[:80],
+            "admin1": (params.get("region") or None),
+            "country": (params.get("country") or None),
+            "latitude": lat,
+            "longitude": lon,
+        }, None
+
     city = (params.get("city") or "").strip()
     if not city:
-        return respond(400, {"error": "Add ?city=Lucknow to the URL"})
+        return None, respond(400, {"error": "Add ?city=Lucknow to the URL"})
+
+    geo = get_json(
+        "https://geocoding-api.open-meteo.com/v1/search?"
+        + urllib.parse.urlencode(
+            {"name": city, "count": 1, "language": "en", "format": "json"}
+        )
+    )
+    if not geo.get("results"):
+        return None, respond(404, {"error": f"No place found for '{city}'"})
+    return geo["results"][0], None
+
+
+def lambda_handler(event, context):
+    params = event.get("queryStringParameters") or {}
 
     try:
-        geo = get_json(
-            "https://geocoding-api.open-meteo.com/v1/search?"
-            + urllib.parse.urlencode(
-                {"name": city, "count": 1, "language": "en", "format": "json"}
-            )
-        )
-        if not geo.get("results"):
-            return respond(404, {"error": f"No place found for '{city}'"})
-        place = geo["results"][0]
+        place, error = pick_place(params)
+        if error:
+            return error
 
         weather = get_json(
             "https://api.open-meteo.com/v1/forecast?"
@@ -80,6 +104,7 @@ def lambda_handler(event, context):
 
     return respond(200, {
         "place": place["name"],
+        "region": place.get("admin1"),
         "country": place.get("country"),
         "fog": fog_summary(records),
         "windows": windows,

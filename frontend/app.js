@@ -1,6 +1,11 @@
-const API = "https://oinxvwbfehghizmvjyagwoa6440fvrfv.lambda-url.ap-south-1.on.aws/"; 
+const API = "https://oinxvwbfehghizmvjyagwoa6440fvrfv.lambda-url.ap-south-1.on.aws/";   // e.g. https://xxxx.lambda-url.ap-south-1.on.aws/
+const GEO = "https://geocoding-api.open-meteo.com/v1/search";
 const out = document.getElementById("out");
+const cityInput = document.getElementById("city");
+const list = document.getElementById("cities");
 let last = null;
+let picks = {};      // "Lucknow, Uttar Pradesh, India" -> place object
+let timer = null;
 
 function fmt(iso) {                      // "2026-12-20T12:00:00" -> "20 Dec, 12:00"
   const [d, t] = iso.split("T");
@@ -18,7 +23,8 @@ function render() {
   out.replaceChildren();
   if (!last) return;
   const thick = document.getElementById("thick").checked;
-  out.appendChild(el("h2", "", `${last.place}${last.country ? ", " + last.country : ""}`));
+  const where = [last.place, last.region, last.country].filter(Boolean).join(", ");
+  out.appendChild(el("h2", "", where));
 
   if (last.fog) {
     out.appendChild(el("div", "fog", `Fog expected from ${fmt(last.fog.from)} until about ${fmt(last.fog.until)}. Don't hang clothes outside then.`));
@@ -37,15 +43,52 @@ function render() {
     out.appendChild(card);
   }
 }
+
+// Live suggestions with state and country
+cityInput.addEventListener("input", () => {
+  clearTimeout(timer);
+  const q = cityInput.value.trim();
+  if (q.length < 2) return;
+  timer = setTimeout(async () => {
+    try {
+      const r = await fetch(`${GEO}?name=${encodeURIComponent(q)}&count=6&language=en&format=json`);
+      const data = await r.json();
+      list.replaceChildren();
+      picks = {};
+      for (const p of data.results || []) {
+        const label = [p.name, p.admin1, p.country].filter(Boolean).join(", ");
+        if (picks[label]) continue;
+        picks[label] = p;
+        const o = document.createElement("option");
+        o.value = label;
+        list.appendChild(o);
+      }
+    } catch (e) { /* suggestions are optional, ignore errors */ }
+  }, 300);
+});
+
 document.getElementById("thick").addEventListener("change", render);
 document.getElementById("f").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const city = document.getElementById("city").value.trim();
+  const text = cityInput.value.trim();
+  const pick = picks[text];
+  const qs = pick
+    ? new URLSearchParams({ lat: pick.latitude, lon: pick.longitude, name: pick.name,
+                            region: pick.admin1 || "", country: pick.country || "" })
+    : new URLSearchParams({ city: text });
+
   out.replaceChildren(el("p", "", "Checking the forecast..."));
   try {
-    const r = await fetch(`${API}?city=${encodeURIComponent(city)}`);
+    const r = await fetch(`${API}?${qs}`);
     const data = await r.json();
-    if (!r.ok) { last = null; out.replaceChildren(el("div", "card poor", data.error || "Something went wrong")); return; }
+    if (!r.ok) {
+      last = null;
+      const msg = r.status === 404
+        ? `${data.error}. Check the spelling or try a bigger nearby town.`
+        : (data.error || "Something went wrong");
+      out.replaceChildren(el("div", "card poor", msg));
+      return;
+    }
     last = data; render();
   } catch (err) {
     last = null;
