@@ -122,6 +122,7 @@ frontend/
   styles.css
   app.js               Suggestions, API calls, rendering
   package.json         Build script used by Amplify
+.gitignore
 README.md
 ```
 
