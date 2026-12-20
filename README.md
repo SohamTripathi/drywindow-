@@ -3,7 +3,7 @@
 DryWindow tells you when to hang your laundry outside in winter, using hourly forecast data for your city.
 
 - **Live app:** https://drywindow.amplify.app
-- **Demo video:** [YouTube link]
+- **Demo video:** https://www.youtube.com/watch?v=F9Nm5Xf2EUM
 - **API endpoint:** https://oinxvwbfehghizmvjyagwoa6440fvrfv.lambda-url.ap-south-1.on.aws/
 
 Built in 48 hours for the WeMakeDevs x AWS Builder Center Winter Hacks (17-20 December 2026).
