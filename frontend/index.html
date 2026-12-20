@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DryWindow</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<h1>DryWindow</h1>
+<p class="sub">When should I hang my clothes today?</p>
+
+<form id="f">
+  <input type="text" id="city" placeholder="Enter your city, e.g. Lucknow" required>
+  <button type="submit">Check</button>
+</form>
+<label><input type="checkbox" id="thick"> Thick items (hoodie, jeans, blanket)</label>
+
+<div id="out"></div>
+
+<p class="note">Uses forecast data (Open-Meteo), so it can't see fog on your street. The score is a simple heuristic, not a scientific model.</p>
+
+<script src="app.js"></script>
+</body>
+</html>
