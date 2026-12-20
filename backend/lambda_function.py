@@ -108,4 +108,5 @@ def lambda_handler(event, context):
         "country": place.get("country"),
         "fog": fog_summary(records),
         "windows": windows,
+        "generated_at": now.isoformat(),
     })

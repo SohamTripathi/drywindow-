@@ -26,6 +26,9 @@ function render() {
   const where = [last.place, last.region, last.country].filter(Boolean).join(", ");
   out.appendChild(el("h2", "", where));
 
+  if (last.generated_at) {
+    out.appendChild(el("div", "small", `Forecast from ${fmt(last.generated_at)} (local time of the place)`));
+  }
   if (last.fog) {
     out.appendChild(el("div", "fog", `Fog expected from ${fmt(last.fog.from)} until about ${fmt(last.fog.until)}. Don't hang clothes outside then.`));
   }
