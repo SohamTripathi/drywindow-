@@ -1,0 +1,12 @@
+version: 1
+applications:
+  - appRoot: frontend
+    frontend:
+      phases:
+        build:
+          commands:
+            - echo "Static site, nothing to build"
+      artifacts:
+        baseDirectory: /
+        files:
+          - '**/*'
