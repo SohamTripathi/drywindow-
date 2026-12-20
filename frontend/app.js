@@ -19,6 +19,18 @@ function el(tag, cls, text) {
   if (text) e.textContent = text;
   return e;
 }
+function why(w) {
+  const bits = [];
+  if (w.humidity < 45) bits.push("dry air");
+  else if (w.humidity > 70) bits.push("humid air");
+  if (w.wind_speed >= 8) bits.push("a good breeze");
+  else if (w.wind_speed < 3) bits.push("hardly any wind");
+  if (w.cloud_cover < 40) bits.push("plenty of sun");
+  else if (w.cloud_cover > 80) bits.push("heavy cloud");
+  if (!bits.length) return "Mixed conditions.";
+  const s = bits.join(", ").replace(/, ([^,]*)$/, " and $1");
+  return s.charAt(0).toUpperCase() + s.slice(1) + ".";
+}
 function render() {
   out.replaceChildren();
   if (!last) return;
@@ -42,6 +54,7 @@ function render() {
     const card = el("div", "card " + cls);
     card.appendChild(el("div", "time", `${fmt(w.start)} to ${fmt(w.end).split(", ")[1]}`));
     card.appendChild(el("div", "", v));
+    card.appendChild(el("div", "small", why(w)));
     card.appendChild(el("div", "small", `Score ${Math.round(w.score)}/100 · humidity ${Math.round(w.humidity)}% · wind ${w.wind_speed} km/h · cloud ${Math.round(w.cloud_cover)}%`));
     out.appendChild(card);
   }
